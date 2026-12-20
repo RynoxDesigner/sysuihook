@@ -21,7 +21,7 @@ public class MainHook implements IXposedHookLoadPackage {
 
             Method[] methods = clazz.getDeclaredMethods();
             int hooked = 0;
-            for (Method m : methods) {
+            for (final Method m : methods) {
                 if (m.getName().equals("reconcilePackages")) {
                     m.setAccessible(true);
                     XposedBridge.log("SYSUIHOOK: aday metot bulundu: " + m);
@@ -29,9 +29,11 @@ public class MainHook implements IXposedHookLoadPackage {
                         @Override
                         protected Object replaceHookedMethod(MethodHookParam param) throws Throwable {
                             try {
-                                return invokeOriginalMethod(m, param.thisObject, param.args);
+                                return XposedBridge.invokeOriginalMethod(m, param.thisObject, param.args);
                             } catch (Throwable t) {
-                                String msg = (t.getMessage() == null) ? "" : t.getMessage();
+                                String msg = (t.getCause() != null && t.getCause().getMessage() != null)
+                                        ? t.getCause().getMessage()
+                                        : (t.getMessage() == null ? "" : t.getMessage());
                                 if (msg.contains("com.android.systemui")) {
                                     XposedBridge.log("SYSUIHOOK: imza hatasi yutuldu -> " + msg);
                                     return null;
